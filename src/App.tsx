@@ -711,9 +711,9 @@ export default function App() {
                 <span>Sertakan tautan titik Google Maps pada teks laporan WA</span>
               </label>
 
-              {/* Monospace Message Preview */}
+              {/* Message Preview */}
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 max-h-[380px] overflow-y-auto">
-                <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-800">
+                <pre className="whitespace-pre-wrap break-words font-sans text-[13px] leading-snug text-slate-800">
                   {reportText}
                 </pre>
               </div>
