@@ -1,0 +1,6 @@
+{
+  "name": "Posko PBM Reskrim Polsek Semarang Selatan",
+  "description": "Formulir laporan rekapitulasi kegiatan Unit Reskrim Polsek Semarang Selatan (Patroli Pagar & QW3.1) siap kirim ke WhatsApp dengan pemilih jam digital dan peta lokasi.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
