@@ -71,7 +71,7 @@ function DefaultLocationResolver({
         if (!place.location) return;
 
         onResolved({
-          label: place.displayName || DEFAULT_LOCATION_LABEL,
+          label: DEFAULT_LOCATION_LABEL,
           address: place.formattedAddress || '',
           lat: place.location.lat(),
           lng: place.location.lng(),
@@ -89,6 +89,23 @@ function DefaultLocationResolver({
   }, [placesLib, onResolved]);
 
   return null;
+}
+
+function normalizeSavedLocation(
+  baseLoc: LocationValue,
+  savedLoc?: Partial<LocationValue>
+): LocationValue {
+  const merged: LocationValue = {
+    ...baseLoc,
+    ...savedLoc,
+  };
+  if (
+    !merged.label.trim() ||
+    merged.label.trim() === 'Polsek Semarang Selatan'
+  ) {
+    merged.label = DEFAULT_LOCATION_LABEL;
+  }
+  return merged;
 }
 
 function loadSavedForm(): ReportFormData {
@@ -114,19 +131,16 @@ function loadSavedForm(): ReportFormData {
           parsed.pagarMasukan?.uraian === 'Warga umum.'
             ? URAIAN_MASUKAN_OPTIONS[0]
             : (parsed.pagarMasukan?.uraian ?? base.pagarMasukan.uraian),
-        lokasi: {
-          ...base.pagarMasukan.lokasi,
-          ...parsed.pagarMasukan?.lokasi,
-        },
+        lokasi: normalizeSavedLocation(
+          base.pagarMasukan.lokasi,
+          parsed.pagarMasukan?.lokasi
+        ),
       },
-      judiLokasi: {
-        ...base.judiLokasi,
-        ...parsed.judiLokasi,
-      },
-      penipuanLokasi: {
-        ...base.penipuanLokasi,
-        ...parsed.penipuanLokasi,
-      },
+      judiLokasi: normalizeSavedLocation(base.judiLokasi, parsed.judiLokasi),
+      penipuanLokasi: normalizeSavedLocation(
+        base.penipuanLokasi,
+        parsed.penipuanLokasi
+      ),
       penipuanMasukan: {
         ...base.penipuanMasukan,
         ...parsed.penipuanMasukan,
@@ -134,10 +148,10 @@ function loadSavedForm(): ReportFormData {
           parsed.penipuanMasukan?.uraian === 'Warga umum.'
             ? URAIAN_MASUKAN_OPTIONS[0]
             : (parsed.penipuanMasukan?.uraian ?? base.penipuanMasukan.uraian),
-        lokasi: {
-          ...base.penipuanMasukan.lokasi,
-          ...parsed.penipuanMasukan?.lokasi,
-        },
+        lokasi: normalizeSavedLocation(
+          base.penipuanMasukan.lokasi,
+          parsed.penipuanMasukan?.lokasi
+        ),
       },
     };
   } catch {
@@ -758,7 +772,7 @@ export default function App() {
   return (
     <APIProvider
       apiKey={MAPS_API_KEY}
-      libraries={['places', 'marker']}
+      libraries={['places', 'marker', 'geocoding']}
       language="id"
       region="ID"
     >

@@ -41,6 +41,7 @@ export function MapPickerModal({
 }: MapPickerModalProps) {
   const map = useMap('location-picker-map');
   const placesLib = useMapsLibrary('places');
+  const geocodingLib = useMapsLibrary('geocoding');
 
   const [draft, setDraft] = useState<LocationValue>(initialLocation);
   const [searchQuery, setSearchQuery] = useState('');
@@ -128,38 +129,121 @@ export function MapPickerModal({
     defaultLocation.lng,
   ]);
 
+  const reverseGeocodeCoords = useCallback(
+    async (
+      lat: number,
+      lng: number
+    ): Promise<{address: string; placeId?: string} | null> => {
+      if (!geocodingLib) return null;
+      try {
+        const geocoder = new geocodingLib.Geocoder();
+        const res = await geocoder.geocode({
+          location: {lat, lng},
+          language: 'id',
+          region: 'ID',
+        });
+        const first = res.results?.[0];
+        if (!first) return null;
+        return {
+          address: first.formatted_address || '',
+          placeId: first.place_id,
+        };
+      } catch (err) {
+        checkAndNotifyMapsQuotaError(err);
+        return null;
+      }
+    },
+    [geocodingLib]
+  );
+
   const resolveNearbyPlaceForCoords = useCallback(
-    async (lat: number, lng: number) => {
+    async (lat: number, lng: number, clickedPlaceId?: string) => {
       setDraft((prev) => ({
         ...prev,
         lat,
         lng,
       }));
 
-      if (!placesLib) return;
+      if (!placesLib && !geocodingLib) {
+        setDraft((prev) => ({
+          ...prev,
+          label: `Titik Peta (${lat.toFixed(5)}, ${lng.toFixed(5)})`,
+          address: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+          lat,
+          lng,
+        }));
+        return;
+      }
 
       try {
         setIsResolvingPin(true);
-        setStatusMessage('Mencari nama tempat di sekitar titik peta...');
-        const {places} = await placesLib.Place.searchNearby({
-          locationRestriction: {
-            center: {lat, lng},
-            radius: 120,
-          },
-          maxResultCount: 4,
-          fields: ['displayName', 'formattedAddress', 'location', 'id'],
-          language: 'id',
-          region: 'ID',
-        });
+        setStatusMessage('Mengambil alamat lokasi dari peta...');
 
-        setNearbyPlaces(places ?? []);
+        // 1. Jika pengguna klik langsung ikon tempat (POI) pada peta
+        if (clickedPlaceId && placesLib) {
+          try {
+            const clickedPlace = new placesLib.Place({id: clickedPlaceId});
+            await clickedPlace.fetchFields({
+              fields: ['displayName', 'formattedAddress', 'location', 'id'],
+            });
+            const pName = clickedPlace.displayName || '';
+            const pAddr = clickedPlace.formattedAddress || '';
+            const combined =
+              pName &&
+              pAddr &&
+              !pAddr.toLowerCase().includes(pName.toLowerCase())
+                ? `${pName}, ${pAddr}`
+                : pName || pAddr;
 
-        if (places && places.length > 0) {
+            if (combined) {
+              setNearbyPlaces([clickedPlace]);
+              setDraft({
+                label: combined,
+                address: pAddr || combined,
+                lat,
+                lng,
+                placeId: clickedPlace.id,
+              });
+              setStatusMessage('Alamat lokasi terisi otomatis dari peta.');
+              return;
+            }
+          } catch (err) {
+            checkAndNotifyMapsQuotaError(err);
+          }
+        }
+
+        // 2. Cari tempat terdekat + reverse geocoding alamat jalan secara paralel
+        const [nearbyResult, geocodeResult] = await Promise.all([
+          placesLib
+            ? placesLib.Place.searchNearby({
+                locationRestriction: {
+                  center: {lat, lng},
+                  radius: 80,
+                },
+                maxResultCount: 4,
+                fields: ['displayName', 'formattedAddress', 'location', 'id'],
+                language: 'id',
+                region: 'ID',
+              }).catch((err) => {
+                checkAndNotifyMapsQuotaError(err);
+                return {places: [] as google.maps.places.Place[]};
+              })
+            : Promise.resolve({places: [] as google.maps.places.Place[]}),
+          reverseGeocodeCoords(lat, lng),
+        ]);
+
+        const places = nearbyResult.places ?? [];
+        setNearbyPlaces(places);
+
+        if (places.length > 0) {
           const primary = places[0];
           const placeName = primary.displayName || '';
-          const placeAddr = primary.formattedAddress || '';
+          const placeAddr =
+            primary.formattedAddress || geocodeResult?.address || '';
           const autoLabel =
-            placeName && placeAddr
+            placeName &&
+            placeAddr &&
+            !placeAddr.toLowerCase().includes(placeName.toLowerCase())
               ? `${placeName}, ${placeAddr}`
               : placeName || placeAddr || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 
@@ -170,32 +254,39 @@ export function MapPickerModal({
             lng,
             placeId: primary.id,
           });
-          setStatusMessage('Nama tempat terisi otomatis dari titik peta.');
+          setStatusMessage('Alamat lokasi terisi otomatis dari peta.');
+        } else if (geocodeResult?.address) {
+          setDraft({
+            label: geocodeResult.address,
+            address: geocodeResult.address,
+            lat,
+            lng,
+            placeId: geocodeResult.placeId,
+          });
+          setStatusMessage('Alamat jalan terisi otomatis dari titik peta.');
         } else {
-          setStatusMessage(
-            'Titik dipilih. Silakan lengkapi nama tempat/jalan jika perlu.'
-          );
-          setDraft((prev) => ({
-            ...prev,
-            label:
-              prev.label === DEFAULT_LOCATION_LABEL || !prev.label.trim()
-                ? `Titik Peta (${lat.toFixed(5)}, ${lng.toFixed(5)})`
-                : prev.label,
+          setStatusMessage('Koordinat titik peta berhasil dipilih.');
+          setDraft({
+            label: `Titik Peta (${lat.toFixed(5)}, ${lng.toFixed(5)})`,
             address: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
             lat,
             lng,
-          }));
+          });
         }
       } catch (err) {
         checkAndNotifyMapsQuotaError(err);
-        setStatusMessage(
-          'Koordinat diperbarui. Silakan sesuaikan nama tempat/jalan.'
-        );
+        setStatusMessage('Koordinat titik peta berhasil dipilih.');
+        setDraft({
+          label: `Titik Peta (${lat.toFixed(5)}, ${lng.toFixed(5)})`,
+          address: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+          lat,
+          lng,
+        });
       } finally {
         setIsResolvingPin(false);
       }
     },
-    [placesLib]
+    [placesLib, geocodingLib, reverseGeocodeCoords]
   );
 
   const handleSelectSuggestion = async (
@@ -405,9 +496,16 @@ export function MapPickerModal({
             clickableIcons={true}
             internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
             onClick={(ev) => {
+              if (ev.detail.placeId && ev.stoppable) {
+                ev.stop();
+              }
               const latLng = ev.detail.latLng;
               if (latLng) {
-                void resolveNearbyPlaceForCoords(latLng.lat, latLng.lng);
+                void resolveNearbyPlaceForCoords(
+                  latLng.lat,
+                  latLng.lng,
+                  ev.detail.placeId ?? undefined
+                );
               }
             }}
             style={{width: '100%', height: '100%'}}
@@ -482,21 +580,19 @@ export function MapPickerModal({
           )}
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="modal-location-label"
-              className="block text-xs font-semibold text-slate-700"
-            >
-              Nama Tempat & Jalan (Otomatis Terisi — Bisa Diedit)
-            </label>
-            <input
+            <span className="block text-xs font-semibold text-slate-700">
+              Alamat Lokasi Terpilih (Otomatis dari Peta)
+            </span>
+            <div
               id="modal-location-label"
-              type="text"
-              value={draft.label}
-              onChange={(e) => setDraft({...draft, label: e.target.value})}
-              className="w-full min-h-[42px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
-            />
+              role="textbox"
+              aria-readonly="true"
+              className="w-full min-h-[42px] flex items-center rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 text-sm font-medium text-slate-700 leading-snug select-none"
+            >
+              {draft.label || DEFAULT_LOCATION_LABEL}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <span>{statusMessage || draft.address || 'Siap disimpan'}</span>
+              <span>{statusMessage || draft.address || 'Siap digunakan'}</span>
               {draft.lat !== null && draft.lng !== null && (
                 <span className="font-mono tabular-nums">
                   {draft.lat.toFixed(6)}, {draft.lng.toFixed(6)}
@@ -517,11 +613,12 @@ export function MapPickerModal({
           </button>
           <button
             type="button"
+            disabled={isResolvingPin}
             onClick={() => onConfirm(draft)}
-            className="inline-flex items-center gap-2 min-h-[42px] rounded-lg bg-blue-700 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"
+            className="inline-flex items-center gap-2 min-h-[42px] rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60 disabled:cursor-wait transition-colors"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
-            Gunakan Lokasi Ini
+            {isResolvingPin ? 'Mengambil Alamat...' : 'Gunakan Lokasi Ini'}
           </button>
         </div>
       </div>

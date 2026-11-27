@@ -33,12 +33,20 @@ export function LocationField({
     ? `https://www.google.com/maps?q=${value.lat!.toFixed(6)},${value.lng!.toFixed(6)}`
     : null;
 
+  const displayLabel = value.label.trim() || DEFAULT_LOCATION_LABEL;
+
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-medium text-slate-800">
-          {label}
-        </label>
+        {readOnly ? (
+          <span id={`${id}-label`} className="text-sm font-medium text-slate-800">
+            {label}
+          </span>
+        ) : (
+          <label htmlFor={id} className="text-sm font-medium text-slate-800">
+            {label}
+          </label>
+        )}
         {!isDefault && (
           <button
             type="button"
@@ -51,27 +59,32 @@ export function LocationField({
         )}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2">
-        <input
-          id={id}
-          type="text"
-          value={value.label}
-          disabled={readOnly}
-          aria-readonly={readOnly}
-          onChange={(e) => {
-            if (readOnly) return;
-            onChange({
-              ...value,
-              label: e.target.value,
-            });
-          }}
-          placeholder={placeholder}
-          className={`flex-1 min-h-[44px] rounded-lg border px-3.5 py-2.5 text-sm focus:outline-none ${
-            readOnly
-              ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
-              : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15'
-          }`}
-        />
+      <div className="flex flex-col sm:flex-row sm:items-stretch gap-2">
+        {readOnly ? (
+          <div
+            id={id}
+            role="textbox"
+            aria-readonly="true"
+            aria-labelledby={`${id}-label`}
+            className="flex-1 min-h-[44px] flex items-center rounded-lg border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-sm font-medium text-slate-700 leading-snug cursor-not-allowed select-none"
+          >
+            {displayLabel}
+          </div>
+        ) : (
+          <input
+            id={id}
+            type="text"
+            value={value.label}
+            onChange={(e) =>
+              onChange({
+                ...value,
+                label: e.target.value,
+              })
+            }
+            placeholder={placeholder}
+            className="flex-1 min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+          />
+        )}
         <button
           type="button"
           onClick={onOpenMap}
