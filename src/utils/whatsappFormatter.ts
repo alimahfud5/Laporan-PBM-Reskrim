@@ -75,9 +75,7 @@ export function formatWhatsAppReport(
   const selectedJalur = PATROLI_RUTE_JALUR_OPTIONS.find(
     (item) => item.id === data.pagarRuteJalurId
   );
-  const pointAText = selectedJalur
-    ? `${selectedJalur.label} : ${selectedJalur.jalur}`
-    : '-';
+  const pointAText = selectedJalur ? selectedJalur.jalur : '-';
 
   const lines: string[] = [
     '*POSKO PBM POLSEK SMG SELATAN*',
@@ -90,22 +88,22 @@ export function formatWhatsAppReport(
     'Pukul : 08.00 s.d 08.00 Wib',
     '',
     '*1. Patroli siaga reserse (Pagar)*',
-    `A. Rute patroli dan titik rawan yang dilalui : ${pointAText}`,
-    `B. Jam pelaksanaan kegiatan : ${formatWibTime(data.pagarJamMulai)} Wib s.d ${formatWibTime(data.pagarJamSelesai)} Wib`,
-    `C. Saran masukan dan problem, masalah, keluhan, kegelisahan, atau komplain dari masyarakat :`,
+    `a. Rute patroli dan titik rawan yang dilalui : ${pointAText}`,
+    `b. Jam pelaksanaan kegiatan : ${formatWibTime(data.pagarJamMulai)} Wib s.d ${formatWibTime(data.pagarJamSelesai)} Wib`,
+    `c. Saran masukan dan problem, masalah, keluhan, kegelisahan, atau komplain dari masyarakat :`,
     `- Uraian saran atau keluhan : ${data.pagarMasukan.uraian.trim() || '-'}`,
     `- Lokasi keluhan : ${formatLocationLine(data.pagarMasukan.lokasi, includeMapsLink)}`,
     '',
     '*2. QW3.1 Penegakan hukum judi dan penipuan di ruang digital.*',
-    'A. Kegiatan judi daring.',
+    'a. Kegiatan judi daring.',
     `- Lokasi kegiatan : ${formatLocationLine(data.judiLokasi, includeMapsLink)}`,
-    `B. Jam pelaksanaan kegiatan : ${formatWibTime(data.judiJamMulai)} s.d ${formatWibTime(data.judiJamSelesai)} Wib`,
+    `b. Jam pelaksanaan kegiatan : ${formatWibTime(data.judiJamMulai)} s.d ${formatWibTime(data.judiJamSelesai)} Wib`,
     '',
     '*3. Kegiatan penipuan digital.*',
-    'A. Kegiatan penipuan digital.',
+    'a. Kegiatan penipuan digital.',
     `- Lokasi kegiatan : ${formatLocationLine(data.penipuanLokasi, includeMapsLink)}`,
-    `B. Jam pelaksanaan kegiatan : ${formatWibTime(data.penipuanJamMulai)} s.d ${formatWibTime(data.penipuanJamSelesai)} Wib`,
-    `C. Saran masukan dan problem, masalah, keluhan, kegelisahan, atau komplain dari masyarakat :`,
+    `b. Jam pelaksanaan kegiatan : ${formatWibTime(data.penipuanJamMulai)} s.d ${formatWibTime(data.penipuanJamSelesai)} Wib`,
+    `c. Saran masukan dan problem, masalah, keluhan, kegelisahan, atau komplain dari masyarakat :`,
     `- Uraian saran atau keluhan : ${data.penipuanMasukan.uraian.trim() || '-'}`,
     `- Lokasi keluhan : ${formatLocationLine(data.penipuanMasukan.lokasi, includeMapsLink)}`,
     '',

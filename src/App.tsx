@@ -37,10 +37,10 @@ type MapTargetKey =
   | 'penipuanMasukan';
 
 const MAP_TARGET_TITLES: Record<MapTargetKey, string> = {
-  pagarMasukan: 'Pilih Lokasi Keluhan — 1.C Patroli Pagar',
-  judiLokasi: 'Pilih Lokasi Kegiatan — 2.A Judi Daring',
-  penipuanLokasi: 'Pilih Lokasi Kegiatan — 3.A Penipuan Digital',
-  penipuanMasukan: 'Pilih Lokasi Keluhan — 3.C Penipuan Digital',
+  pagarMasukan: 'Pilih Lokasi Keluhan — 1.c Patroli Pagar',
+  judiLokasi: 'Pilih Lokasi Kegiatan — 2.a Judi Daring',
+  penipuanLokasi: 'Pilih Lokasi Kegiatan — 3.a Penipuan Digital',
+  penipuanMasukan: 'Pilih Lokasi Keluhan — 3.c Penipuan Digital',
 };
 
 function DefaultLocationResolver({
@@ -504,9 +504,9 @@ export default function App() {
                 </h2>
               </div>
 
-              {/* 1.A Rute patroli dan titik rawan yang dilalui (Pilih baru tampak pilihannya) */}
+              {/* 1.a Rute patroli dan titik rawan yang dilalui (Pilih baru tampak pilihannya) */}
               <RouteDropdownSelector
-                label="A. Rute patroli dan titik rawan yang dilalui"
+                label="a. Rute patroli dan titik rawan yang dilalui"
                 options={PATROLI_RUTE_JALUR_OPTIONS}
                 selectedId={formData.pagarRuteJalurId}
                 onChange={(id) =>
@@ -514,9 +514,9 @@ export default function App() {
                 }
               />
 
-              {/* 1.B Jam pelaksanaan */}
+              {/* 1.b Jam pelaksanaan */}
               <DigitalTimeRangePicker
-                label="B. Jam pelaksanaan kegiatan"
+                label="b. Jam pelaksanaan kegiatan"
                 startTime={formData.pagarJamMulai}
                 endTime={formData.pagarJamSelesai}
                 onChangeStart={(val) =>
@@ -532,10 +532,10 @@ export default function App() {
                 ]}
               />
 
-              {/* 1.C Saran masukan */}
+              {/* 1.c Saran masukan */}
               <FeedbackSection
                 idPrefix="pagar-masukan"
-                sectionHeading="C. Saran masukan dan problem, masalah, keluhan, kegelisahan, atau komplain dari masyarakat"
+                sectionHeading="c. Saran masukan dan problem, masalah, keluhan, kegelisahan, atau komplain dari masyarakat"
                 value={formData.pagarMasukan}
                 defaultLocation={defaultLocation}
                 onChange={(next) =>
@@ -555,13 +555,13 @@ export default function App() {
                   2. QW3.1 Penegakan hukum judi dan penipuan di ruang digital
                 </h2>
                 <p className="mt-0.5 text-sm text-slate-600">
-                  A. Kegiatan judi daring
+                  a. Kegiatan judi daring
                 </p>
               </div>
 
               <LocationField
                 id="judi-lokasi"
-                label="A. Lokasi kegiatan (nama tempat, jalan)"
+                label="a. Lokasi kegiatan (nama tempat, jalan)"
                 value={formData.judiLokasi}
                 defaultLocation={defaultLocation}
                 onChange={(next) =>
@@ -572,7 +572,7 @@ export default function App() {
               />
 
               <DigitalTimeRangePicker
-                label="B. Jam pelaksanaan kegiatan"
+                label="b. Jam pelaksanaan kegiatan"
                 startTime={formData.judiJamMulai}
                 endTime={formData.judiJamSelesai}
                 onChangeStart={(val) =>
@@ -599,13 +599,13 @@ export default function App() {
                   3. Kegiatan penipuan digital
                 </h2>
                 <p className="mt-0.5 text-sm text-slate-600">
-                  A. Kegiatan penipuan digital
+                  a. Kegiatan penipuan digital
                 </p>
               </div>
 
               <LocationField
                 id="penipuan-lokasi"
-                label="A. Lokasi kegiatan (nama tempat, jalan)"
+                label="a. Lokasi kegiatan (nama tempat, jalan)"
                 value={formData.penipuanLokasi}
                 defaultLocation={defaultLocation}
                 onChange={(next) =>
@@ -616,7 +616,7 @@ export default function App() {
               />
 
               <DigitalTimeRangePicker
-                label="B. Jam pelaksanaan kegiatan"
+                label="b. Jam pelaksanaan kegiatan"
                 startTime={formData.penipuanJamMulai}
                 endTime={formData.penipuanJamSelesai}
                 onChangeStart={(val) =>
@@ -634,7 +634,7 @@ export default function App() {
 
               <FeedbackSection
                 idPrefix="penipuan-masukan"
-                sectionHeading="C. Saran masukan dan problem, masalah, keluhan, kegelisahan, atau komplain dari masyarakat"
+                sectionHeading="c. Saran masukan dan problem, masalah, keluhan, kegelisahan, atau komplain dari masyarakat"
                 value={formData.penipuanMasukan}
                 defaultLocation={defaultLocation}
                 onChange={(next) =>
