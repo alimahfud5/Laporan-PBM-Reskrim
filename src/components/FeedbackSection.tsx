@@ -196,6 +196,7 @@ export function FeedbackSection({
         defaultLocation={defaultLocation}
         onChange={(nextLoc) => onChange({...value, lokasi: nextLoc})}
         onOpenMap={onOpenMap}
+        readOnly={true}
       />
     </div>
   );

@@ -10,6 +10,7 @@ interface LocationFieldProps {
   onChange: (next: LocationValue) => void;
   onOpenMap: () => void;
   placeholder?: string;
+  readOnly?: boolean;
 }
 
 export function LocationField({
@@ -20,6 +21,7 @@ export function LocationField({
   onChange,
   onOpenMap,
   placeholder = 'Nama tempat, nama jalan...',
+  readOnly = false,
 }: LocationFieldProps) {
   const isDefault =
     value.label.trim() === defaultLocation.label.trim() &&
@@ -54,22 +56,29 @@ export function LocationField({
           id={id}
           type="text"
           value={value.label}
-          onChange={(e) =>
+          disabled={readOnly}
+          aria-readonly={readOnly}
+          onChange={(e) => {
+            if (readOnly) return;
             onChange({
               ...value,
               label: e.target.value,
-            })
-          }
+            });
+          }}
           placeholder={placeholder}
-          className="flex-1 min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+          className={`flex-1 min-h-[44px] rounded-lg border px-3.5 py-2.5 text-sm focus:outline-none ${
+            readOnly
+              ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed'
+              : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15'
+          }`}
         />
         <button
           type="button"
           onClick={onOpenMap}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 hover:border-slate-400 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-green-700 bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 hover:border-green-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
         >
-          <MapPin className="h-4 w-4 text-blue-700" aria-hidden="true" />
-          Buka Map
+          <MapPin className="h-4 w-4 text-white" aria-hidden="true" />
+          Pilih Lokasi di Peta
         </button>
       </div>
 

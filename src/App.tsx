@@ -554,6 +554,7 @@ export default function App() {
                   setFormData({...formData, judiLokasi: next})
                 }
                 onOpenMap={() => setActiveMapTarget('judiLokasi')}
+                readOnly={true}
               />
 
               <DigitalTimeRangePicker
@@ -597,6 +598,7 @@ export default function App() {
                   setFormData({...formData, penipuanLokasi: next})
                 }
                 onOpenMap={() => setActiveMapTarget('penipuanLokasi')}
+                readOnly={true}
               />
 
               <DigitalTimeRangePicker
